@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+/docs/AGENTS.md
+/docs/CONVERSAS_EXPORTADAS.md
+.venv/
+/Ultralytics/

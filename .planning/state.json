@@ -1,0 +1,58 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.0",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Fatia vertical single-câmera",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Contagem por zona e ocupação",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Persistência PostgreSQL",
+      "status": "in_progress"
+    },
+    {
+      "number": "4",
+      "name": "API FastAPI + Marco Civil",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Dashboard web",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Multi-câmera e RTSP",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "Dwell e heatmap agregado",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Validação de qualidade",
+      "status": "pending"
+    },
+    {
+      "number": "9",
+      "name": "Conformidade LGPD",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd:progress --next",
+    "label": "Advance to Phase 3 planning",
+    "reason": "Phase 02 complete · 4/4 plans · 35 tests passing"
+  },
+  "updated_at": "2026-10-12T00:00:00.922Z"
+}

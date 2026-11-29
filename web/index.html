@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acompanhe a ocupação das áreas do hotel por visão computacional.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4ef">
+  <script>
+    try {
+      const tema = localStorage.getItem('visao-hotel-tema');
+      if (tema === 'claro' || tema === 'escuro') document.documentElement.dataset.tema = tema;
+    } catch {
+      // Usa a preferência do sistema quando o navegador bloqueia o armazenamento.
+    }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m12-6v4a2 2 0 0 1-2 2h-4' fill='none' stroke='%23505d33' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/painel.js" type="module"></script>
+  <title>Visão Hotel · Monitoramento de ocupação</title>
+</head>
+<body>
+  <svg class="icones" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icone-zona" viewBox="0 0 24 24">
+      <path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m12-6v4a2 2 0 0 1-2 2h-4"/>
+    </symbol>
+    <symbol id="icone-camera" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3"/>
+    </symbol>
+    <symbol id="icone-play" viewBox="0 0 24 24"><path d="m7 3 15 9-15 9z"/></symbol>
+    <symbol id="icone-pausar" viewBox="0 0 24 24"><path d="M9 4v16m6-16v16"/></symbol>
+    <symbol id="icone-parar" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="icone-lua" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z"/></symbol>
+    <symbol id="icone-sol" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+    </symbol>
+  </svg>
+
+  <header class="barra">
+    <div class="barra-conteudo">
+      <span class="marca"><svg class="icone" aria-hidden="true"><use href="#icone-zona"/></svg>Visão Hotel</span>
+      <div class="barra-acoes">
+        <span class="modo" id="modo" role="status">Demonstração</span>
+        <button class="botao-tema" id="botao-tema" type="button" aria-label="Tema escuro" aria-pressed="false" title="Alternar tema">
+          <svg class="icone" aria-hidden="true"><use id="icone-tema" href="#icone-lua"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="titulo">
+      <div>
+        <h1>Monitoramento de ocupação</h1>
+        <p>Acompanhe a presença de pessoas nas áreas do hotel.</p>
+      </div>
+      <button class="botao botao-camera" id="botao-camera" type="button">
+        <svg class="icone" aria-hidden="true"><use id="icone-modo" href="#icone-camera"/></svg>
+        <span id="acao-camera">Analisar webcam</span>
+      </button>
+    </div>
+    <p id="aviso" class="aviso" role="status" hidden></p>
+
+    <div class="painel">
+      <section class="cartao cartao-camera" aria-labelledby="titulo-camera">
+        <header class="camera-topo">
+          <div>
+            <h2 id="titulo-camera">Vídeo de exemplo</h2>
+            <p id="camera-zona">Hall</p>
+          </div>
+          <button class="botao botao-zona" id="botao-zona" type="button" aria-pressed="true">
+            <svg class="icone" aria-hidden="true"><use href="#icone-zona"/></svg>Mostrar zona
+          </button>
+        </header>
+        <div class="imagem" id="imagem">
+          <video id="video" src="/demo.mp4" preload="auto" playsinline muted aria-label="Vídeo de exemplo do hall"></video>
+          <img id="webcam" alt="Imagem da webcam" hidden>
+          <span id="espera" class="espera" hidden>Conectando à webcam…</span>
+          <svg id="demarcacao" class="demarcacao" aria-hidden="true"><polygon id="poligono"/></svg>
+        </div>
+        <div class="reproducao" id="reproducao">
+          <button class="botao-play" id="botao-play" type="button" aria-label="Reproduzir" disabled>
+            <svg class="icone" aria-hidden="true"><use id="play-icone" href="#icone-play"/></svg>
+          </button>
+          <span id="corrente" class="tempo" aria-hidden="true">0:00</span>
+          <input id="progresso" class="progresso" type="range" min="0" max="0" value="0" step="0.05" aria-label="Posição no vídeo" disabled>
+          <span id="duracao" class="tempo">0:00</span>
+        </div>
+      </section>
+
+      <section class="cartao cartao-ocupacao" aria-labelledby="titulo-ocupacao">
+        <header>
+          <h2 id="titulo-ocupacao">Ocupação por zona</h2>
+          <p id="zona-nome">Hall</p>
+          <select id="seletor-zona" aria-label="Zona monitorada" hidden></select>
+        </header>
+        <dl class="medicoes">
+          <div class="medicao">
+            <dt>Pessoas na zona</dt>
+            <dd class="pessoas" id="pessoas">—</dd>
+            <dd class="capacidade" id="capacidade">Capacidade configurada: 50 pessoas</dd>
+          </div>
+          <div class="medicao medicao-area">
+            <dt>Área ocupada na imagem</dt>
+            <dd id="area" class="area">—</dd>
+            <dd><meter id="medidor" min="0" max="100" value="0" aria-label="Área ocupada na imagem"></meter></dd>
+          </div>
+        </dl>
+        <div class="explicacao">
+          <h3>Como a contagem funciona</h3>
+          <p>O sistema detecta pessoas dentro da região demarcada.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

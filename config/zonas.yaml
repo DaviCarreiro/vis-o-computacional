@@ -1,0 +1,10 @@
+camera_0:
+  capacidade: 50
+  zonas:
+  - id: hall
+    tipo: roi
+    pontos:
+    - [29, 44]
+    - [611, 44]
+    - [611, 429]
+    - [29, 429]
